@@ -79,6 +79,55 @@ test("Hard Fearless locks all Game 1 picks globally in Game 2 and prevents waste
   assert.equal(legalBan.ok, true);
 });
 
+test("Bo5 Hard Fearless accumulates Game 1 and Game 2 picks for both sides in Game 3", () => {
+  const series = createSeries({ format: 5, fearlessMode: FEARLESS_MODES.HARD });
+  playFullGame(series, 0);
+  playFullGame(series, 1, [
+    "kalista", "ksante", "vi", "azir", "rell", "rumble",
+    "jax", "gwen", "ornn", "jayce", "aatrox", "camille",
+    "gnar", "renata", "nautilus", "renekton",
+    "sion", "maokai", "xin_zhao", "viego",
+  ]);
+
+  const picks = [
+    ...series.games[0].bluePicks, ...series.games[0].redPicks,
+    ...series.games[1].bluePicks, ...series.games[1].redPicks,
+  ];
+  const { lockedForBlue, lockedForRed, lockedHistory } = getFearlessLockouts(series, 2);
+  assert.equal(new Set(picks).size, 20);
+  assert.deepEqual(lockedForBlue, new Set(picks));
+  assert.deepEqual(lockedForRed, new Set(picks));
+  assert.equal(lockedHistory.length, 20);
+  for (const [index, game] of series.games.slice(0, 2).entries()) {
+    for (const [side, teamId] of [["bluePicks", game.blueTeamId], ["redPicks", game.redTeamId]]) {
+      for (const championId of game[side]) {
+        assert.ok(lockedHistory.some((entry) => entry.championId === championId && entry.gameNumber === index + 1 && entry.teamId === teamId));
+      }
+    }
+  }
+
+  for (const championId of picks) {
+    const result = applyDraftSelection(series, championId, 2);
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /globally locked/i);
+  }
+  for (const championId of ["kalista", "ksante", "vi", "azir", "rell", "rumble"]) {
+    assert.equal(applyDraftSelection(series, championId, 2).ok, true);
+  }
+  for (const championId of picks) {
+    const result = canSelectChampion(series, championId, 2);
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /locked for Blue/i);
+  }
+  assert.equal(applyDraftSelection(series, "taliyah", 2).ok, true);
+  for (const championId of picks) {
+    const result = canSelectChampion(series, championId, 2);
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /locked for Red/i);
+  }
+  assert.equal(applyDraftSelection(series, "corki", 2).ok, true);
+});
+
 test("Soft Fearless tracks lockouts by teamId even after Blue/Red side swap", () => {
   const series = createSeries({
     format: 5,

@@ -23,7 +23,8 @@ Before final submission on Devpost (**January 12, 2027 @ 11:00 AM PT**), complet
 
 ## Real Workflow Log (Author Notes)
 
-- **JetBrains Tool(s) Used:** _[Fill in after your local JetBrains session — e.g., WebStorm 2026 + Junie / JetBrains Air]_
-- **Key Iteration #1 (Draft Rules & Edge Cases):** _[Describe the specific prompt/refactor you ran in JetBrains IDE/Junie and what test verified it]_
-- **Key Iteration #2 (GRID Telemetry & Scouting UI):** _[Describe how you inspected/refined the GRID parser or SVG tactical minimap in JetBrains]_
-- **What Worked Best:** _[Summarize concrete time saved, bugs caught by JetBrains inspections/test runner, and lessons learned]_
+- **Session:** December 25, 2026. The author asked Junie to review the draft engine and its tests, add a Bo5 Game 1–3 cumulative Hard Fearless test, add a topbar copy button, run the Node test suite, and update this log.
+- **Draft rules:** Junie reviewed `js/draft-engine.js` and extended `tests/draft-engine.test.mjs` with coverage for Game 1 and Game 2 picks accumulating as global lockouts in Game 3.
+- **UI iteration:** Junie added **Copy Draft Summary** to `index.html` and wired it in `js/app.js` to copy the active game's teams, bans, and picks, with clipboard success and failure feedback.
+- **Verification:** `node --test tests/draft-engine.test.mjs` passed all 10 tests; `node --check js/app.js` and `git diff --check` also passed. The copy interaction was not verified in a browser during this session.
+- **Air Context limitation:** A `jbcontext search` was attempted, but the CLI required acceptance of its EAP agreement, so Junie inspected the project files directly instead. No JetBrains IDE test-runner execution, screenshots, or GRID/minimap iteration were recorded in this session.
