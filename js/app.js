@@ -217,6 +217,28 @@ class DraftPulseApp {
       this.simulateProGame1();
     });
 
+    document.querySelector("#copy-draft-btn")?.addEventListener("click", async () => {
+      const game = this.series.games[this.series.activeGameIndex];
+      const names = (ids) => ids.filter(Boolean).map((id) => CHAMPION_BY_ID[id]?.name || id).join(", ") || "None";
+      const summary = [
+        `DraftPulse C9 — Bo${this.series.format} ${this.series.fearlessMode.replace(/_/g, " ")} — Game ${game.gameNumber}`,
+        `Blue: ${this.getTeam(game.blueTeamId).name}`,
+        `Bans: ${names(game.blueBans)}`,
+        `Picks: ${names(game.bluePicks)}`,
+        `Red: ${this.getTeam(game.redTeamId).name}`,
+        `Bans: ${names(game.redBans)}`,
+        `Picks: ${names(game.redPicks)}`,
+      ].join("\n");
+      const status = document.querySelector("#copy-draft-status");
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(summary);
+        if (status) status.textContent = "Draft summary copied.";
+      } catch {
+        if (status) status.textContent = "Could not copy draft summary. Check clipboard permissions.";
+      }
+    });
+
     document.querySelector("#champ-search")?.addEventListener("input", (e) => {
       this.searchQuery = e.target.value.trim().toLowerCase();
       this.renderChampionGrid();
