@@ -1,0 +1,78 @@
+{
+  "seriesState": {
+    "id": "grid-sample-lta-2026-001",
+    "tournament": {
+      "name": "LTA 2026 Split — GRID Sample Series"
+    },
+    "teams": [
+      { "id": "t-g2", "name": "G2 Esports", "code": "G2" },
+      { "id": "t-c9", "name": "Cloud9", "code": "C9" }
+    ],
+    "games": [
+      {
+        "sequenceNumber": 1,
+        "duration": 1940,
+        "teams": [
+          {
+            "id": "t-g2",
+            "name": "G2 Esports",
+            "won": true,
+            "firstBlood": true,
+            "players": [
+              { "name": "BrokenBlade", "character": { "name": "K'Sante" } },
+              { "name": "SkewMond", "character": { "name": "Maokai" } },
+              { "name": "Caps", "character": { "name": "Sylas" } },
+              { "name": "Hans Sama", "character": { "name": "Kalista" } },
+              { "name": "Labrov", "character": { "name": "Rell" } }
+            ]
+          },
+          {
+            "id": "t-c9",
+            "name": "Cloud9",
+            "won": false,
+            "firstBlood": false,
+            "players": [
+              { "name": "Thanatos", "character": { "name": "Rumble" } },
+              { "name": "Blaber", "character": { "name": "Vi" } },
+              { "name": "Loki", "character": { "name": "Azir" } },
+              { "name": "Zven", "character": { "name": "Varus" } },
+              { "name": "Vulcan", "character": { "name": "Rakan" } }
+            ]
+          }
+        ]
+      },
+      {
+        "sequenceNumber": 2,
+        "duration": 1785,
+        "teams": [
+          {
+            "id": "t-g2",
+            "name": "G2 Esports",
+            "won": false,
+            "firstBlood": false,
+            "players": [
+              { "name": "BrokenBlade", "character": { "name": "Ambessa" } },
+              { "name": "SkewMond", "character": { "name": "Viego" } },
+              { "name": "Caps", "character": { "name": "Orianna" } },
+              { "name": "Hans Sama", "character": { "name": "Kai'Sa" } },
+              { "name": "Labrov", "character": { "name": "Nautilus" } }
+            ]
+          },
+          {
+            "id": "t-c9",
+            "name": "Cloud9",
+            "won": true,
+            "firstBlood": true,
+            "players": [
+              { "name": "Thanatos", "character": { "name": "Gnar" } },
+              { "name": "Blaber", "character": { "name": "Xin Zhao" } },
+              { "name": "Loki", "character": { "name": "Yone" } },
+              { "name": "Zven", "character": { "name": "Ashe" } },
+              { "name": "Vulcan", "character": { "name": "Braum" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

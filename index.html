@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DraftPulse C9 — Fearless Draft &amp; Macro Scouting War Room</title>
+  <meta name="description" content="Modular League of Legends Fearless Draft Organizer and Automated Macro Scouting Platform built for the Cloud9 x JetBrains Sky's The Limit Hackathon.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36">
+            <rect width="36" height="36" rx="9" fill="#00aeef" fill-opacity="0.14" stroke="#00aeef" stroke-width="1.6"/>
+            <path d="M8 23 L14 13 L19 19 L24 11 L29 23" fill="none" stroke="#00aeef" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="11" r="2.6" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">DraftPulse <span class="c9-accent">C9</span></span>
+          <span class="brand-sub">Fearless Draft &amp; Macro Scouting War Room</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Workspace views">
+        <button type="button" class="tab-btn active" data-tab="draft" role="tab" aria-selected="true">Fearless Draft</button>
+        <button type="button" class="tab-btn" data-tab="scouting" role="tab" aria-selected="false">Macro Scouting &amp; GRID</button>
+        <button type="button" class="tab-btn" data-tab="scenarios" role="tab" aria-selected="false">Prep Playbook</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="demo-game1-btn" type="button" class="btn-gold">Simulate Pro G1 → G2 Fearless</button>
+        <button id="export-md-btn" type="button" class="btn-outline">Export Playbook (.md)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Matchup & Series Controls -->
+    <section class="control-bar" aria-label="Series configuration">
+      <div class="control-group">
+        <label for="our-team-select">Our Roster</label>
+        <select id="our-team-select"></select>
+      </div>
+      <div class="control-group">
+        <label for="opp-team-select">Opponent</label>
+        <select id="opp-team-select"></select>
+      </div>
+      <div class="control-group">
+        <label for="fearless-mode-select">Series Rule</label>
+        <select id="fearless-mode-select">
+          <option value="hard_fearless" selected>Hard Fearless (Global Lockout)</option>
+          <option value="soft_fearless">Soft Fearless (Per-Team Lockout)</option>
+          <option value="standard">Standard Bo5 (No Lockout)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="format-select">Format</label>
+        <select id="format-select">
+          <option value="5" selected>Best of 5</option>
+          <option value="3">Best of 3</option>
+        </select>
+      </div>
+      <div class="game-tabs-wrap">
+        <span class="mini-label">Series Games</span>
+        <div id="game-tabs" class="game-tabs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: FEARLESS DRAFT WAR ROOM -->
+    <section id="tab-draft" class="tab-panel active">
+      <!-- Active Clock Banner -->
+      <div class="draft-clock-bar">
+        <div class="clock-status">
+          <span id="step-pill" class="step-pill">STEP 1 / 20</span>
+          <strong id="clock-headline">Loading draft…</strong>
+          <span id="fearless-lock-summary" class="lock-summary"></span>
+        </div>
+        <div class="clock-actions">
+          <button id="swap-sides-btn" type="button" class="btn-ghost">Swap Blue/Red</button>
+          <button id="undo-btn" type="button" class="btn-ghost">Undo</button>
+          <button id="reset-game-btn" type="button" class="btn-danger-ghost">Reset Game</button>
+        </div>
+      </div>
+      <p id="draft-feedback" class="feedback-bar" role="status"></p>
+
+      <!-- Main 3-column Draft Arena -->
+      <div class="draft-arena">
+        <!-- BLUE SIDE -->
+        <aside class="side-panel blue-side" aria-label="Blue side draft">
+          <div class="side-header">
+            <div>
+              <span class="side-tag blue-tag">BLUE SIDE</span>
+              <h2 id="blue-team-name">Cloud9</h2>
+            </div>
+            <span id="blue-dmg-pill" class="dmg-pill">50% AD / 50% AP</span>
+          </div>
+          <div class="ban-strip" id="blue-bans"></div>
+          <div class="pick-stack" id="blue-picks"></div>
+          <div id="blue-alerts" class="comp-alerts"></div>
+        </aside>
+
+        <!-- CENTER: SMART RECOMMENDER + CHAMPION PICKER -->
+        <div class="center-console">
+          <div class="recommender-box">
+            <div class="box-head">
+              <h3>Deterministic Coach Recommendations</h3>
+              <span id="rec-context-tag" class="context-tag">Ban Phase 1</span>
+            </div>
+            <div id="recommendations-list" class="rec-grid"></div>
+          </div>
+
+          <div class="champ-picker-box">
+            <div class="picker-toolbar">
+              <input id="champ-search" type="search" placeholder="Search champion or tag (e.g. Azir, engage, flex)…" aria-label="Search champions">
+              <div id="role-filters" class="role-filters">
+                <button type="button" class="role-btn active" data-role="ALL">ALL</button>
+                <button type="button" class="role-btn" data-role="TOP">TOP</button>
+                <button type="button" class="role-btn" data-role="JGL">JGL</button>
+                <button type="button" class="role-btn" data-role="MID">MID</button>
+                <button type="button" class="role-btn" data-role="ADC">ADC</button>
+                <button type="button" class="role-btn" data-role="SUP">SUP</button>
+                <button type="button" class="role-btn flex-btn" data-role="FLEX">FLEX</button>
+              </div>
+            </div>
+            <div id="champion-grid" class="champion-grid"></div>
+          </div>
+        </div>
+
+        <!-- RED SIDE -->
+        <aside class="side-panel red-side" aria-label="Red side draft">
+          <div class="side-header">
+            <div>
+              <span class="side-tag red-tag">RED SIDE</span>
+              <h2 id="red-team-name">FlyQuest</h2>
+            </div>
+            <span id="red-dmg-pill" class="dmg-pill">50% AD / 50% AP</span>
+          </div>
+          <div class="ban-strip" id="red-bans"></div>
+          <div class="pick-stack" id="red-picks"></div>
+          <div id="red-alerts" class="comp-alerts"></div>
+        </aside>
+      </div>
+
+      <!-- Bottom Intelligence Strip: SVG Composition Radar + Fearless Pool Cliff -->
+      <div class="intel-grid">
+        <div class="card">
+          <div class="box-head">
+            <h3>Live Composition Profile Radar (Blue vs Red)</h3>
+            <div class="radar-legend">
+              <span class="legend-dot blue-dot"></span> <span id="radar-blue-label">Blue</span>
+              <span class="legend-dot red-dot"></span> <span id="radar-red-label">Red</span>
+            </div>
+          </div>
+          <div class="radar-wrap">
+            <svg id="comp-radar-svg" viewBox="0 0 360 280" width="360" height="280" role="img" aria-label="Team composition radar chart"></svg>
+            <div id="comp-comparison-table" class="comp-table"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="box-head">
+            <h3>Opponent Fearless Cliff &amp; Pool Pinch Monitor</h3>
+            <span id="pinch-team-badge" class="context-tag">Opponent</span>
+          </div>
+          <p class="card-sub">Tracks remaining legal comfort picks per opponent player across Game 1–5. Highlights roles vulnerable to 2nd-phase ban pinches.</p>
+          <div id="fearless-cliff-list" class="cliff-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MACRO SCOUTING DESK & GRID TELEMETRY -->
+    <section id="tab-scouting" class="tab-panel">
+      <div class="scouting-header card">
+        <div>
+          <span class="side-tag blue-tag" id="scout-league-badge">LTA NORTH</span>
+          <h2 id="scout-team-title">FlyQuest — Pre-Match Macro Dossier</h2>
+          <p id="scout-macro-identity" class="card-sub"></p>
+        </div>
+        <div class="scout-controls">
+          <label for="scout-team-select">Scout Team:</label>
+          <select id="scout-team-select"></select>
+        </div>
+      </div>
+
+      <div id="scout-kpi-row" class="kpi-row"></div>
+
+      <div class="scouting-grid">
+        <!-- Interactive SVG Summoner's Rift Tactical Minimap -->
+        <div class="card">
+          <div class="box-head">
+            <h3>Interactive Tactical Macro Minimap</h3>
+            <div class="layer-toggles">
+              <label><input type="checkbox" id="layer-paths" checked> Jungle Paths</label>
+              <label><input type="checkbox" id="layer-objectives" checked> Objectives</label>
+              <label><input type="checkbox" id="layer-wards" checked> Vision</label>
+              <label><input type="checkbox" id="layer-skirmishes" checked> Skirmishes</label>
+            </div>
+          </div>
+          <div class="minimap-layout">
+            <svg id="macro-minimap-svg" viewBox="0 0 400 400" width="400" height="400" class="minimap-svg" role="img" aria-label="Tactical macro minimap"></svg>
+            <div id="minimap-legend" class="minimap-notes"></div>
+          </div>
+        </div>
+
+        <!-- Strengths / Exploits + Roster Pool + GRID Importer -->
+        <div class="scouting-side">
+          <div class="card">
+            <h3>Coach Pre-Match Takeaways</h3>
+            <div class="takeaways-grid">
+              <div>
+                <h4 class="text-ok">Observed Strengths</h4>
+                <ul id="scout-strengths" class="bullet-list"></ul>
+              </div>
+              <div>
+                <h4 class="text-warn">Exploitable Tendencies</h4>
+                <ul id="scout-vulnerabilities" class="bullet-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="box-head">
+              <h3>GRID Esports Series JSON Importer</h3>
+              <button id="load-sample-grid-btn" type="button" class="btn-outline">Load Sample GRID Series</button>
+            </div>
+            <p class="card-sub">
+              Import an official GRID LoL Series State JSON file to auto-generate opponent comfort pools, win rates, and First Blood telemetry directly in the browser.
+            </p>
+            <div class="grid-upload-row">
+              <input id="grid-file-input" type="file" accept=".json,application/json">
+              <p id="grid-import-status" class="feedback-bar" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODULAR PREP PLAYBOOK & SCENARIOS -->
+    <section id="tab-scenarios" class="tab-panel">
+      <div class="card">
+        <div class="box-head">
+          <div>
+            <h2>Modular Coaching Scenarios (Spreadsheet Replacement)</h2>
+            <p class="card-sub">Snapshot any Fearless Draft branch with win-condition notes, compare Game 1–5 contingencies, and export a clean Markdown or JSON coach briefing.</p>
+          </div>
+          <div class="header-actions">
+            <button id="export-json-btn" type="button" class="btn-outline">Export Series JSON</button>
+            <button id="export-md-btn-2" type="button" class="btn-gold">Download Coach Playbook (.md)</button>
+          </div>
+        </div>
+
+        <form id="scenario-form" class="scenario-form">
+          <div class="control-group">
+            <label for="scenario-title">Scenario Title</label>
+            <input id="scenario-title" type="text" maxlength="90" required placeholder="e.g. Game 3 Blue — Pinch Jungle & Secure Voidgrubs Priority">
+          </div>
+          <div class="control-group">
+            <label for="scenario-note">Win Conditions / Level-1 &amp; Draft Notes</label>
+            <input id="scenario-note" type="text" maxlength="240" required placeholder="e.g. Ban Lillia/Sejuani R2, blind Orianna B1, play for 6:00 Grubs 3v3">
+          </div>
+          <button type="submit" class="btn-primary">Save Current Draft Snapshot</button>
+        </form>
+
+        <div id="scenario-list" class="scenario-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>DraftPulse C9</strong> · Built by Muhammad Wildan Habibie for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 (MIT License).</span>
+      <span>Category 2 (LoL): Macro Scouting &amp; Fearless Draft Management System · Original vector UI (not affiliated with Riot Games).</span>
+    </div>
+  </footer>
+</body>
+</html>
